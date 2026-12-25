@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LoggerTrack MY" />
+  <meta name="description" content="Sistem pengurusan status terkini, rekod kerosakan, pengambilan data, data selepas pembaikan dan lokasi data logger." />
+  <title>LoggerTrack MY — Status & Kerosakan Data Logger</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+            <path d="M8 8h8"></path>
+            <path d="M8 12h2l1.5-2.5L13 15l1.5-3H16"></path>
+            <circle cx="9" cy="18" r="1" fill="currentColor"></circle>
+            <circle cx="15" cy="18" r="1" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">LoggerTrack MY</div>
+          <div class="brand-sub">Status &amp; Kerosakan</div>
+        </div>
+      </div>
+
+      <button class="btn btn-danger btn-block sidebar-cta" id="btnQuickFaultSidebar" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+        Rekod Pengambilan
+      </button>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Papan Pemuka</span>
+        </button>
+        <button class="nav-item" data-view="faults" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+          <span>Rekod Kerosakan</span>
+          <span class="nav-badge" id="navFaultBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="loggers" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>
+          <span>Data Logger</span>
+        </button>
+        <button class="nav-item" data-view="locations" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Lokasi &amp; Peta</span>
+        </button>
+        <button class="nav-item" data-view="reports" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>Laporan &amp; Data</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="storage-pill" id="storageIndicator">
+          <span class="dot dot-ok"></span>
+          <span>Data disimpan secara tempatan</span>
+        </div>
+        <div class="sidebar-meta" id="lastSyncText">Kemaskini terakhir: —</div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrap">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="mobile-brand">
+            <div class="brand-mark brand-mark-sm" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+                <path d="M8 12h2l1.5-2.5L13 15l1.5-3H16"></path>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h1 class="page-title" id="pageTitle">Papan Pemuka</h1>
+            <p class="page-subtitle" id="pageSubtitle">Ringkasan status terkini &amp; keutamaan kerosakan data logger</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-secondary" id="btnAddLoggerTop" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="hide-xs">Tambah Logger</span>
+          </button>
+          <button class="btn btn-danger" id="btnQuickFaultTop" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+            <span>+ Pengambilan</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Demo Banner -->
+      <div class="demo-banner no-print" id="demoBanner" hidden>
+        <div class="demo-banner-text">
+          <span class="chip chip-info">Data Contoh</span>
+          <span>Aplikasi ini memaparkan contoh stesen data logger Malaysia untuk rujukan awal. Anda boleh mula menambah rekod sebenar atau mengosongkan data contoh.</span>
+        </div>
+        <button class="btn btn-sm btn-secondary" id="btnClearDemo" type="button">Kosongkan Data Contoh</button>
+      </div>
+
+      <!-- Views Container -->
+      <main class="content">
+        <!-- Print Header (only visible when printing) -->
+        <div class="print-only print-header">
+          <h1>Laporan Status Terkini &amp; Kerosakan Data Logger</h1>
+          <p id="printDateLine"></p>
+        </div>
+
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="dashboard-grid">
+            <!-- Priority Fault Queue -->
+            <div class="card card-span-2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Keutamaan Kerosakan Aktif</h2>
+                  <p class="card-desc">Rekod kerosakan yang memerlukan pengambilan data atau pengesahan selepas pembaikan</p>
+                </div>
+                <button class="btn btn-sm btn-secondary" data-goto="faults" type="button">Lihat Semua</button>
+              </div>
+              <div id="dashboardPriorityList" class="stack-list"></div>
+            </div>
+
+            <!-- Status Breakdown Chart -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Pecahan Status Terkini</h2>
+                  <p class="card-desc">Taburan mengikut keadaan semasa unit</p>
+                </div>
+              </div>
+              <div id="statusChartWrap" class="chart-wrap"></div>
+            </div>
+
+            <!-- Location Summary -->
+            <div class="card card-span-2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Ringkasan Mengikut Wilayah / Zon</h2>
+                  <p class="card-desc">Klik mana-mana kawasan untuk melihat senarai data logger di lokasi tersebut</p>
+                </div>
+                <button class="btn btn-sm btn-secondary" data-goto="locations" type="button">Buka Lokasi &amp; Peta</button>
+              </div>
+              <div id="dashboardLocations" class="location-grid"></div>
+            </div>
+
+            <!-- Recent Updates Timeline -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Aktiviti Terkini</h2>
+                  <p class="card-desc">Kemaskini kerosakan, pengambilan &amp; pembaikan</p>
+                </div>
+              </div>
+              <div id="dashboardActivity" class="activity-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: FAULTS (PRIORITY WORKFLOW) -->
+        <section class="view" id="view-faults">
+          <div class="toolbar card">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="faultSearch" placeholder="Cari DMA ID, jenis logger, lokasi, kerosakan..." />
+            </div>
+            <div class="filter-pills" id="faultFilterPills">
+              <button class="pill active" data-fault-filter="active" type="button">Aktif (Belum Selesai)</button>
+              <button class="pill" data-fault-filter="needs-retrieval" type="button">Belum Ambil Data</button>
+              <button class="pill" data-fault-filter="needs-repair" type="button">Tunggu Data Selepas Pembaikan</button>
+              <button class="pill" data-fault-filter="selesai" type="button">Selesai</button>
+              <button class="pill" data-fault-filter="all" type="button">Semua</button>
+            </div>
+          </div>
+
+          <div class="workflow-guide">
+            <div class="guide-step">
+              <span class="guide-num step-amber">1</span>
+              <div><strong>Pengambilan Data (Mula Di Sini)</strong><span>Juruteknik ambil logger, rekod DMA ID, GPS &amp; tarikh</span></div>
+            </div>
+            <div class="guide-arrow" aria-hidden="true">→</div>
+            <div class="guide-step">
+              <span class="guide-num step-red">2</span>
+              <div><strong>Laporan Kerosakan</strong><span>Aktif berdasarkan pengambilan selagi belum siap dibaiki</span></div>
+            </div>
+            <div class="guide-arrow" aria-hidden="true">→</div>
+            <div class="guide-step">
+              <span class="guide-num step-green">3</span>
+              <div><strong>Data Setelah Pembaikan</strong><span>Rekod tindakan, bacaan baharu &amp; pengesahan untuk tutup kes</span></div>
+            </div>
+          </div>
+
+          <div id="faultsList" class="fault-cards-grid"></div>
+        </section>
+
+        <!-- VIEW 3: LOGGERS INVENTORY -->
+        <section class="view" id="view-loggers">
+          <div class="toolbar card">
+            <div class="toolbar-row">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="search" id="loggerSearch" placeholder="Cari DMA ID, brand logger, wilayah, no. siri..." />
+              </div>
+              <div class="toolbar-controls">
+                <select id="loggerSort" class="select-input" aria-label="Susun senarai">
+                  <option value="priority">Susun: Keutamaan Kerosakan</option>
+                  <option value="updated">Susun: Terkini Dikemaskini</option>
+                  <option value="id">Susun: DMA ID</option>
+                  <option value="location">Susun: Wilayah / Zon</option>
+                </select>
+                <div class="segmented" role="group" aria-label="Mod paparan">
+                  <button class="seg-btn active" id="btnViewCards" type="button" title="Paparan Kad">Kad</button>
+                  <button class="seg-btn" id="btnViewTable" type="button" title="Paparan Jadual">Jadual</button>
+                </div>
+              </div>
+            </div>
+            <div class="filter-pills" id="loggerFilterPills">
+              <button class="pill active" data-status-filter="all" type="button">Semua</button>
+              <button class="pill pill-red" data-status-filter="rosak" type="button">Rosak</button>
+              <button class="pill pill-amber" data-status-filter="diambil" type="button">Diambil (Servis)</button>
+              <button class="pill pill-blue" data-status-filter="pembaikan" type="button">Dalam Pembaikan</button>
+              <button class="pill pill-green" data-status-filter="normal" type="button">Normal / Aktif</button>
+            </div>
+          </div>
+
+          <div id="loggersContainer"></div>
+        </section>
+
+        <!-- VIEW 4: LOCATIONS & MAP -->
+        <section class="view" id="view-locations">
+          <div class="dashboard-grid locations-layout">
+            <div class="card card-span-2">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Taburan Koordinat Stesen</h2>
+                  <p class="card-desc">Plot visual lokasi berdasarkan latitud &amp; longitud (berfungsi luar talian). Klik pin untuk butiran &amp; pautan navigasi Google Maps.</p>
+                </div>
+                <div class="map-legend">
+                  <span><i class="dot dot-red"></i> Rosak</span>
+                  <span><i class="dot dot-amber"></i> Diambil</span>
+                  <span><i class="dot dot-blue"></i> Pembaikan</span>
+                  <span><i class="dot dot-ok"></i> Normal</span>
+                </div>
+              </div>
+              <div id="coordMapWrap" class="coord-map-wrap"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Stesen Dipilih</h2>
+                  <p class="card-desc">Maklumat lokasi &amp; pautan arah</p>
+                </div>
+              </div>
+              <div id="selectedPinPanel" class="selected-pin-panel"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 16px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Senarai Mengikut Wilayah / Zon</h2>
+                <p class="card-desc">Status terkini data logger mengikut lokasi penempatan</p>
+              </div>
+              <button class="btn btn-sm btn-primary" id="btnAddLoggerLoc" type="button">+ Tambah Lokasi / Logger</button>
+            </div>
+            <div id="locationGroups" class="location-groups"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: REPORTS & EXPORT -->
+        <section class="view" id="view-reports">
+          <!-- Google Sheets Cloud Sync Card -->
+          <div class="card sheet-sync-card" style="margin-bottom: 16px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Sambungan Google Sheets (Kongsi Pasukan)</h2>
+                <p class="card-desc">Segerakkan semua data logger, pengambilan data, laporan kerosakan &amp; pembaikan terus ke Google Sheets supaya semua juruteknik nampak data terkini.</p>
+              </div>
+              <span class="badge badge-normal" id="sheetStatusBadge"><span class="dot dot-amber"></span>Belum Disambung</span>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group span-2">
+                <label for="sheetUrlInput">URL Web App Google Apps Script</label>
+                <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/XXXXXXXX/exec" />
+              </div>
+
+              <div class="form-group">
+                <label for="sheetTokenInput">Kod Akses / Token (pilihan)</label>
+                <input type="password" id="sheetTokenInput" placeholder="Biarkan kosong jika tiada API_TOKEN" />
+              </div>
+
+              <div class="form-group" style="justify-content:flex-end;">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="sheetAutoSyncInput" checked />
+                  <span>Segerak automatik setiap kali simpan / padam</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top: 14px;">
+              <button class="btn btn-primary btn-sm" id="btnSheetSaveTest" type="button">Simpan &amp; Uji Sambungan</button>
+              <button class="btn btn-secondary btn-sm" id="btnSheetPull" type="button">↓ Tarik Data dari Sheet</button>
+              <button class="btn btn-secondary btn-sm" id="btnSheetPushAll" type="button">↑ Hantar Semua ke Sheet</button>
+              <button class="btn btn-ghost btn-sm text-danger" id="btnSheetDisconnect" type="button">Putus Sambungan</button>
+            </div>
+
+            <div class="sheet-meta" id="sheetLastSyncInfo">Status: Data hanya disimpan secara tempatan pada peranti ini.</div>
+
+            <details class="sheet-guide">
+              <summary>Panduan Ringkas Sambung Google Sheets (5 minit)</summary>
+              <ol>
+                <li>Buka <strong>Google Sheets</strong> baharu (<code>sheets.new</code>).</li>
+                <li>Klik menu <strong>Extensions → Apps Script</strong>.</li>
+                <li>Salin keseluruhan kod daripada fail <code>google-apps-script.gs</code> dalam folder aplikasi ini, tampal ke editor Apps Script, dan tekan <strong>Save</strong>.</li>
+                <li><em>(Pilihan)</em> Isi nilai <code>API_TOKEN</code> jika mahu perlindungan kata laluan ringkas.</li>
+                <li>Klik <strong>Deploy → New deployment</strong> → pilih <strong>Web app</strong> → tetapkan <strong>Execute as: Me</strong> dan <strong>Who has access: Anyone</strong> → klik <strong>Deploy</strong>.</li>
+                <li>Beri kebenaran (<em>Authorize</em>), salin <strong>Web app URL</strong> (berakhir dengan <code>/exec</code>), tampal di ruangan atas dan klik <strong>Simpan &amp; Uji Sambungan</strong>.</li>
+              </ol>
+              <p class="form-hint" style="margin-top:6px;"><em>Nota:</em> Foto lampiran kekal disimpan pada peranti tempatan (had sel Google Sheets ialah teks). Semua rekod teks, DMA ID, jenis logger, wilayah, GPS &amp; pengesahan pembaikan disegerakkan sepenuhnya.</p>
+            </details>
+          </div>
+
+          <div class="reports-grid">
+            <div class="card">
+              <div class="card-icon icon-blue">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              </div>
+              <h2 class="card-title">Eksport CSV — Status Terkini Logger</h2>
+              <p class="card-desc">Muat turun senarai penuh data logger termasuk ID, lokasi, koordinat GPS, status semasa dan tarikh kemaskini (serasi Excel).</p>
+              <button class="btn btn-primary" id="btnExportLoggersCsv" type="button">Muat Turun CSV Logger</button>
+            </div>
+
+            <div class="card">
+              <div class="card-icon icon-red">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+              </div>
+              <h2 class="card-title">Eksport CSV — Kerosakan &amp; Pembaikan</h2>
+              <p class="card-desc">Semua rekod kerosakan, maklumat pengambilan data semasa rosak, serta data &amp; pengesahan selepas pembaikan bersama lokasi.</p>
+              <button class="btn btn-danger" id="btnExportFaultsCsv" type="button">Muat Turun CSV Kerosakan</button>
+            </div>
+
+            <div class="card">
+              <div class="card-icon icon-green">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </div>
+              <h2 class="card-title">Sandaran &amp; Pulih Data (JSON)</h2>
+              <p class="card-desc">Simpan sandaran penuh termasuk gambar lampiran atau pindahkan data ke peranti/pelayar lain.</p>
+              <div class="btn-row">
+                <button class="btn btn-secondary" id="btnExportJson" type="button">Eksport JSON</button>
+                <label class="btn btn-secondary file-btn">
+                  Import JSON
+                  <input type="file" id="inputImportJson" accept=".json,application/json" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-icon icon-amber">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              </div>
+              <h2 class="card-title">Cetak / Simpan PDF</h2>
+              <p class="card-desc">Hasilkan laporan ringkasan kemas untuk tujuan dokumentasi, mesyuarat atau fail penyeliaan.</p>
+              <button class="btn btn-secondary" id="btnPrintReport" type="button">Cetak Laporan</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 16px;">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Ringkasan Laporan Bersepadu</h2>
+                <p class="card-desc">Jadual semakan pantas semua rekod kerosakan, pengambilan data &amp; status selepas pembaikan</p>
+              </div>
+              <button class="btn btn-sm btn-ghost text-danger" id="btnResetDemoData" type="button">Muat Semula Data Contoh</button>
+            </div>
+            <div class="table-scroll" id="reportSummaryTable"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav no-print" aria-label="Navigasi mudah alih">
+      <button class="bottom-nav-item active" data-view="dashboard" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Utama</span>
+      </button>
+      <button class="bottom-nav-item" data-view="faults" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+        <span>Kerosakan</span>
+      </button>
+      <button class="bottom-nav-item" data-view="loggers" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h4"/></svg>
+        <span>Logger</span>
+      </button>
+      <button class="bottom-nav-item" data-view="locations" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Lokasi</span>
+      </button>
+      <button class="bottom-nav-item" data-view="reports" type="button">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8"/></svg>
+        <span>Laporan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: 3-STEP FAULT / RETRIEVAL / POST-REPAIR RECORD -->
+  <div class="modal-backdrop" id="faultModal" hidden aria-hidden="true">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="faultModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="faultModalTitle">Laporan Pengambilan &amp; Kerosakan</h2>
+          <p class="modal-subtitle">Proses bermula dari Pengambilan Data; laporan kerosakan kekal aktif selagi pembaikan belum selesai</p>
+        </div>
+        <button class="icon-btn" data-close-modal="faultModal" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist">
+        <button class="modal-tab active" data-tab="tab-retrieval" type="button" role="tab">
+          <span class="tab-num step-amber">1</span>
+          <span>Pengambilan Data</span>
+        </button>
+        <button class="modal-tab" data-tab="tab-fault" type="button" role="tab">
+          <span class="tab-num step-red">2</span>
+          <span>Laporan Kerosakan</span>
+        </button>
+        <button class="modal-tab" data-tab="tab-repair" type="button" role="tab">
+          <span class="tab-num step-green">3</span>
+          <span>Setelah Pembaikan</span>
+        </button>
+      </div>
+
+      <form id="faultForm" class="modal-body" novalidate>
+        <input type="hidden" id="fRecordId" />
+
+        <!-- TAB 1 (STEP 1): RETRIEVAL REPORT (START HERE) -->
+        <div class="tab-panel active" id="tab-retrieval">
+          <div class="callout callout-amber">
+            <strong>Langkah 1 — Laporan Pengambilan Data Logger:</strong> Rekod bermula di sini apabila juruteknik mengambil data logger. Status <em>Laporan Kerosakan</em> akan kekal aktif sehingga pembaikan selesai disahkan di Langkah 3.
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fLoggerId">Pilih Data Logger (DMA ID) <span class="req">*</span></label>
+              <select id="fLoggerId" required></select>
+              <small class="form-hint" id="fLoggerLocationPreview"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="fLoggerType">Jenis Data Logger <span class="req">*</span></label>
+              <select id="fLoggerType" required>
+                <option value="">— Pilih jenis logger —</option>
+                <option value="Xilog+">Xilog+</option>
+                <option value="Xilog 4G">Xilog 4G</option>
+                <option value="Cello">Cello</option>
+                <option value="i20">i20</option>
+                <option value="Lain-lain">Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fRetrieved">Status Pengambilan Data</label>
+              <select id="fRetrieved">
+                <option value="ya">Ya — Data Berjaya Diambil Lengkap</option>
+                <option value="sebahagian">Sebahagian — Terdapat Jurang Data</option>
+                <option value="gagal">Tidak Dapat Diambil (Korup / Rosak Teruk)</option>
+                <option value="belum">Belum Diambil</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fRetrievalDate">Tarikh &amp; Masa Pengambilan</label>
+              <input type="datetime-local" id="fRetrievalDate" />
+            </div>
+
+            <div class="form-group">
+              <label for="fRetrievalBy">Pegawai Pengambil Data</label>
+              <input type="text" id="fRetrievalBy" placeholder="Nama pegawai / juruteknik" />
+            </div>
+
+            <div class="form-group">
+              <label for="fUnitRemoved">Status Unit Data Logger</label>
+              <select id="fUnitRemoved">
+                <option value="diambil">Unit Ditanggalkan untuk Pembaikan</option>
+                <option value="diganti">Diganti Unit Sementara di Tapak</option>
+                <option value="kekal">Kekal di Tapak (Hanya Ambil Data)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fDmaId">DMA ID</label>
+              <input type="text" id="fDmaId" placeholder="cth: DMA-014 / DMA-PJ01" />
+            </div>
+
+            <div class="form-group">
+              <label for="fDataFormat">Format Fail Data</label>
+              <select id="fDataFormat">
+                <option value="">— Pilih format —</option>
+                <option value="CSV">CSV</option>
+                <option value="DAT / TOA5">DAT / TOA5</option>
+                <option value="XLSX">XLSX (Excel)</option>
+                <option value="TXT / LOG">TXT / LOG</option>
+                <option value="BIN">BIN</option>
+                <option value="Lain-lain">Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group span-2">
+              <div class="section-divider" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <span>Koordinat GPS Pengambilan Data</span>
+                <button class="btn btn-xs btn-ghost" id="btnCopyFaultGpsToRetrieval" type="button">Guna GPS Berdaftar Logger</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fRetrievalLat">Latitud Pengambilan (GPS)</label>
+              <input type="text" id="fRetrievalLat" inputmode="decimal" placeholder="cth: 3.1390" />
+            </div>
+
+            <div class="form-group">
+              <label for="fRetrievalLng">Longitud Pengambilan (GPS)</label>
+              <div class="input-with-btn">
+                <input type="text" id="fRetrievalLng" inputmode="decimal" placeholder="cth: 101.6869" />
+                <button class="btn btn-sm btn-secondary" id="btnGetRetrievalGps" type="button" title="Ambil lokasi GPS semasa pengambilan data">📍 GPS</button>
+              </div>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="fRetrievalNotes">Catatan Pengambilan Data</label>
+              <textarea id="fRetrievalNotes" rows="3" placeholder="Kaedah muat turun (USB/SD Card/Modem), keadaan memori, keadaan fizikal logger..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2 (STEP 2): FAULT REPORT (DERIVED FROM RETRIEVAL) -->
+        <div class="tab-panel" id="tab-fault">
+          <div class="callout callout-red">
+            <strong>Langkah 2 — Status Laporan Kerosakan:</strong> Laporan ini dijana berdasarkan <em>Laporan Pengambilan</em> di Langkah 1 dan kekal aktif selagi pembaikan belum selesai di Langkah 3.
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fRecordStatus">Status Laporan Kerosakan <span class="req">*</span></label>
+              <select id="fRecordStatus" required>
+                <option value="diambil">Diambil (Aktif — Laporan Kerosakan Dibuka)</option>
+                <option value="rosak">Rosak / Gangguan Kritikal</option>
+                <option value="pembaikan">Dalam Pembaikan</option>
+                <option value="selesai">Selesai Pembaikan &amp; Disahkan (Tutup Kes)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fSeverity">Tahap Keutamaan <span class="req">*</span></label>
+              <select id="fSeverity" required>
+                <option value="Kritikal">Kritikal (Perlu Tindakan Segera)</option>
+                <option value="Tinggi">Tinggi</option>
+                <option value="Sederhana" selected>Sederhana</option>
+                <option value="Rendah">Rendah</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fFaultDate">Tarikh &amp; Masa Kerosakan Dikesan</label>
+              <input type="datetime-local" id="fFaultDate" />
+            </div>
+
+            <div class="form-group">
+              <label for="fFaultType">Jenis Kerosakan</label>
+              <select id="fFaultType">
+                <option value="Tiada Isyarat / Offline">Tiada Isyarat / Offline</option>
+                <option value="Sensor Rosak / Bacaan Ralat">Sensor Rosak / Bacaan Ralat</option>
+                <option value="Masalah Bateri / Panel Solar">Masalah Bateri / Panel Solar</option>
+                <option value="Kerosakan Air / Kilat">Kerosakan Air / Kilat</option>
+                <option value="Memori Penuh / Fail Korup">Memori Penuh / Fail Korup</option>
+                <option value="Kerosakan Fizikal / Vandalisme">Kerosakan Fizikal / Vandalisme</option>
+                <option value="Lain-lain">Lain-lain</option>
+              </select>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="fFaultDesc">Penerangan Kerosakan</label>
+              <textarea id="fFaultDesc" rows="3" placeholder="Contoh: Data logger gagal menghantar bacaan. Lampu indikator kuasa berkelip merah..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="fReportedBy">Dilaporkan Oleh</label>
+              <input type="text" id="fReportedBy" placeholder="Nama juruteknik / pegawai" />
+            </div>
+
+            <div class="form-group">
+              <label for="fLocationOverride">Lokasi Kejadian</label>
+              <input type="text" id="fLocationOverride" placeholder="Nama stesen / lokasi tepat" />
+            </div>
+
+            <div class="form-group">
+              <label for="fLat">Latitud (GPS)</label>
+              <input type="text" id="fLat" inputmode="decimal" placeholder="cth: 3.1390" />
+            </div>
+
+            <div class="form-group">
+              <label for="fLng">Longitud (GPS)</label>
+              <div class="input-with-btn">
+                <input type="text" id="fLng" inputmode="decimal" placeholder="cth: 101.6869" />
+                <button class="btn btn-sm btn-secondary" id="btnGetFaultGps" type="button" title="Ambil lokasi GPS semasa">📍 GPS</button>
+              </div>
+            </div>
+
+            <div class="form-group span-2">
+              <label>Lampiran Foto Kerosakan (pilihan)</label>
+              <div class="photo-uploader" data-photo-target="faultPhoto">
+                <input type="file" accept="image/*" class="photo-input" id="fFaultPhotoInput" />
+                <div class="photo-preview" id="fFaultPhotoPreview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: POST-REPAIR DATA -->
+        <div class="tab-panel" id="tab-repair">
+          <div class="callout callout-green">
+            <strong>Data Setelah Pembaikan:</strong> Rekodkan tindakan pembaikan, pengesahan data baharu yang diterima serta bacaan ujian terkini sebelum menutup kes.
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fPostVerified">Status Data Setelah Pembaikan</label>
+              <select id="fPostVerified">
+                <option value="belum">Belum Diuji / Menunggu Pembaikan</option>
+                <option value="normal">Normal &amp; Lengkap (Disahkan)</option>
+                <option value="pantau">Berfungsi — Perlu Pemantauan</option>
+                <option value="ralat">Ralat Masih Berlaku</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="fRepairDate">Tarikh &amp; Masa Siap Pembaikan</label>
+              <input type="datetime-local" id="fRepairDate" />
+            </div>
+
+            <div class="form-group">
+              <label for="fRepairedBy">Dibaiki Oleh (Juruteknik / Vendor)</label>
+              <input type="text" id="fRepairedBy" placeholder="Nama juruteknik atau syarikat" />
+            </div>
+
+            <div class="form-group">
+              <label for="fRepairCost">Kos Pembaikan (RM, pilihan)</label>
+              <input type="number" step="0.01" min="0" id="fRepairCost" placeholder="0.00" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="fRepairAction">Tindakan Pembaikan Yang Dilakukan</label>
+              <textarea id="fRepairAction" rows="2" placeholder="Contoh: Menukar bateri SLA 12V, membersihkan terminal sensor, kemaskini firmware..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="fPartsReplaced">Alat Ganti / Komponen Ditukar</label>
+              <input type="text" id="fPartsReplaced" placeholder="cth: Bateri 12V 7Ah, Kad SD 32GB" />
+            </div>
+
+            <div class="form-group">
+              <label for="fPostDataStart">Tarikh Mula Data Baharu Direkod</label>
+              <input type="datetime-local" id="fPostDataStart" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="fPostReading">Bacaan Ujian / Sampel Data Setelah Pembaikan</label>
+              <input type="text" id="fPostReading" placeholder="cth: Paras Air: 1.48 m | Hujan: 0.0 mm | Voltan Bateri: 12.9 V | Isyarat: 4G Kuat" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="fPostInterval">Sela Masa Rekod (Interval)</label>
+              <input type="text" id="fPostInterval" placeholder="cth: 15 minit" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="fRepairNotes">Catatan Pengesahan Akhir</label>
+              <textarea id="fRepairNotes" rows="2" placeholder="Nota tambahan, cadangan penyelenggaraan seterusnya..."></textarea>
+            </div>
+
+            <div class="form-group span-2">
+              <label>Lampiran Foto Setelah Pembaikan (pilihan)</label>
+              <div class="photo-uploader" data-photo-target="repairPhoto">
+                <input type="file" accept="image/*" class="photo-input" id="fRepairPhotoInput" />
+                <div class="photo-preview" id="fRepairPhotoPreview"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="faultModal" type="button">Batal</button>
+          <div class="modal-footer-right">
+            <button class="btn btn-secondary" id="btnPrevTab" type="button" hidden>← Sebelum</button>
+            <button class="btn btn-secondary" id="btnNextTab" type="button">Seterusnya →</button>
+            <button class="btn btn-primary" type="submit">Simpan Rekod</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT DATA LOGGER -->
+  <div class="modal-backdrop" id="loggerModal" hidden aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loggerModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="loggerModalTitle">Tambah Data Logger Baharu</h2>
+          <p class="modal-subtitle">Daftar unit data logger bersama lokasi &amp; koordinat GPS</p>
+        </div>
+        <button class="icon-btn" data-close-modal="loggerModal" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="loggerForm" class="modal-body" novalidate>
+        <input type="hidden" id="lOriginalId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="lId">DMA ID <span class="req">*</span></label>
+            <input type="text" id="lId" placeholder="cth: DMA-PJ09" required />
+          </div>
+
+          <div class="form-group">
+            <label for="lStatus">Status Semasa <span class="req">*</span></label>
+            <select id="lStatus" required>
+              <option value="normal">Normal / Aktif</option>
+              <option value="rosak">Rosak / Gangguan</option>
+              <option value="diambil">Diambil (Servis)</option>
+              <option value="pembaikan">Dalam Pembaikan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="lCategory">Brand / Jenis Data Logger</label>
+            <select id="lCategory">
+              <option value="Xilog+">Xilog+</option>
+              <option value="Xilog 4G">Xilog 4G</option>
+              <option value="Cello">Cello</option>
+              <option value="i20">i20</option>
+              <option value="Lain-lain">Lain-lain</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="lSerial">No. Siri (pilihan)</label>
+            <input type="text" id="lSerial" placeholder="cth: SN-44921" />
+          </div>
+
+          <div class="form-group span-2">
+            <div class="section-divider">Maklumat Lokasi</div>
+          </div>
+
+          <div class="form-group span-2">
+            <label for="lLocationName">Wilayah / Zon Tapak <span class="req">*</span></label>
+            <select id="lLocationName" required>
+              <option value="WTGH1">WTGH1</option>
+              <option value="WTGH2">WTGH2</option>
+              <option value="W.Barat">W.Barat</option>
+              <option value="W.Selatan">W.Selatan</option>
+              <option value="W.Utara">W.Utara</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="lLat">Latitud (GPS)</label>
+            <input type="text" id="lLat" inputmode="decimal" placeholder="cth: 3.0147" />
+          </div>
+
+          <div class="form-group">
+            <label for="lLng">Longitud (GPS)</label>
+            <div class="input-with-btn">
+              <input type="text" id="lLng" inputmode="decimal" placeholder="cth: 101.6085" />
+              <button class="btn btn-sm btn-secondary" id="btnGetLoggerGps" type="button" title="Ambil koordinat GPS semasa">📍 GPS</button>
+            </div>
+          </div>
+
+          <div class="form-group span-2">
+            <label for="lAccessNotes">Nota Akses / Mercu Tanda</label>
+            <textarea id="lAccessNotes" rows="2" placeholder="cth: Pagar berkunci (kunci kod 4120), masuk melalui lorong sebelah surau..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" data-close-modal="loggerModal" type="button">Batal</button>
+          <button class="btn btn-primary" type="submit">Simpan Data Logger</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LOGGER DETAIL DRAWER/MODAL -->
+  <div class="modal-backdrop" id="detailModal" hidden aria-hidden="true">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="detailModalTitle">Butiran Data Logger</h2>
+          <p class="modal-subtitle" id="detailModalSubtitle"></p>
+        </div>
+        <button class="icon-btn" data-close-modal="detailModal" type="button" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: CONFIRM DIALOG -->
+  <div class="modal-backdrop" id="confirmModal" hidden aria-hidden="true">
+    <div class="modal modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">Pengesahan</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnConfirmCancel" type="button">Batal</button>
+        <button class="btn btn-danger" id="btnConfirmOk" type="button">Ya, Teruskan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTO LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup gambar">✕</button>
+    <img id="lightboxImg" src="" alt="Lampiran foto" />
+    <p id="lightboxCaption"></p>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
